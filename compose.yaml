@@ -87,6 +87,57 @@ services:
     ports:
       - "${TAILNET_IP}:${RADARR_PORT}:7878"
     restart: unless-stopped
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    init: true
+    container_name: seerr
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - LOG_LEVEL=debug
+      - TZ=${TZ:-America/Los_Angeles}
+      - PORT=${SEERR_PORT}
+    ports:
+      - "${TAILNET_IP}:${SEERR_PORT}:5055"
+    volumes:
+      - ./config:/app/config
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider ${TAILNET_IP}:${SEERR_PORT}/api/v1/settings/public || exit 1
+      start_period: 20s
+      timeout: 3s
+      interval: 15s
+      retries: 3
+    security_opt:
+      - no-new-privileges
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=${TZ:-America/Los_Angeles}
+    volumes:
+      - ${DOCKER_VOLUMES}/prowlarr/config:/config
+    ports:
+      - "${TAILNET_IP}:${PROWLARR_PORT}:9696"
+    restart: unless-stopped
+  sabnzbd:
+    image: lscr.io/linuxserver/sabnzbd:latest
+    container_name: sabnzbd
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=${TZ:-America/Los_Angeles}
+    volumes:
+      - ${DOCKER_VOLUMES}/sabnzbd/config:/config
+      - ${ZFS_POOL}/servarr/downloads:/downloads
+      - ${ZFS_POOL}/servarr/downloads/incomplete:/incomplete-downloads
+    ports:
+      - "${TAILNET_IP}:${SABNZBD_PORT}:8080"
+    restart: unless-stopped
 
 volumes:
   jellyfin-cache:
