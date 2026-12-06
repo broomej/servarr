@@ -73,6 +73,20 @@ services:
             - driver: nvidia
               count: all
               capabilities: [gpu]
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=${TZ:-America/Los_Angeles}
+    volumes:
+      - ${DOCKER_VOLUMES}/radarr/config:/config
+      - ${ZFS_POOL}/servarr/downloads:/downloads
+      - ${ZFS_POOL}/servarr/media/Movies:/movies
+    ports:
+      - "${TAILNET_IP}:${RADARR_PORT}:7878"
+    restart: unless-stopped
 
 volumes:
   jellyfin-cache:
