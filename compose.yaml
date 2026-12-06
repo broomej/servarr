@@ -56,7 +56,7 @@ services:
     container_name: jellyfin${DEV_FLAG}
     restart: unless-stopped
     ports:
-      - "${TAILNET_IP}:${JF_PORT}:8096"
+      - "${JF_PORT}:8096"
     environment:
       TZ: ${TZ:-America/Los_Angeles}
       NVIDIA_VISIBLE_DEVICES: all
